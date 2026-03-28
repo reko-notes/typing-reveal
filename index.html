@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>✜ もやもやタイピング ✜</title>
+
+<!-- OGP -->
+<meta property="og:title" content="✜ もやもやタイピング ✜">
+<meta property="og:description" content="好きな画像を✜もやもや✜させて解放しよう。タイピングでモザイクを解く、ちょっと変わったタイピングゲーム。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://reko-notes.github.io/typing-reveal/">
+<meta property="og:image" content="https://reko-notes.github.io/typing-reveal/images/ogp.png">
+<meta property="og:image:width" content="400">
+<meta property="og:image:height" content="400">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="✜ もやもやタイピング ✜">
+<meta name="twitter:description" content="好きな画像を✜もやもや✜させて解放しよう。タイピングでモザイクを解く、ちょっと変わったタイピングゲーム。">
+<meta name="twitter:image" content="https://reko-notes.github.io/typing-reveal/images/ogp.png">
+
+<!-- Favicon -->
+<link rel="icon" type="image/x-icon" href="favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48x48.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0b1224;
+  --surface: #101828;
+  --border: #243044;
+  --text: #e8e8ec;
+  --text-mid: #8a9fb4;
+  --text-dim: #4a6278;
+  --accent: #8facc4;
+  --amber: #c4a06a;
+  --violet: #9a8cba;
+  --radius: 10px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Klee One', serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow-x: hidden;
+}
+#setup {
+  width: 90%; max-width: 600px; margin: 40px auto;
+  display: flex; flex-direction: column; gap: 20px;
+}
+#setup h1 { text-align: center; font-size: 2.2rem; color: #c8d8e8; letter-spacing: 0.05em; font-weight: 600; }
+#setup .subtitle { text-align: center; font-size: 0.85rem; color: #6a7f96; margin-top: -12px; }
+.section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; }
+.section-title { font-size: 0.95rem; color: #c8d8e8; margin-bottom: 10px; font-weight: 600; }
+#drop-zone {
+  border: 2px dashed #344560; border-radius: var(--radius); padding: 24px 16px;
+  text-align: center; cursor: pointer; transition: border-color 0.2s;
+  color: var(--text-mid); font-size: 0.85rem; min-height: 80px;
+}
+#drop-zone:hover, #drop-zone.drag-over { border-color: var(--accent); }
+#drop-zone .note { font-size: 0.72rem; color: var(--text-mid); margin-top: 8px; line-height: 1.5; }
+#file-input { display: none; }
+.upload-grid { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-bottom: 12px; }
+.upload-thumb {
+  position: relative; width: 90px; height: 68px; border-radius: 6px;
+  overflow: hidden; border: 2px solid transparent; transition: border-color 0.2s; cursor: pointer;
+}
+.upload-thumb.selected { border-color: var(--amber); }
+.upload-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.upload-thumb .remove-btn {
+  position: absolute; top: 3px; right: 3px; width: 20px; height: 20px;
+  background: rgba(0,0,0,0.7); color: #ccc; border: none; border-radius: 50%;
+  font-size: 0.7rem; cursor: pointer; display: flex; align-items: center;
+  justify-content: center; line-height: 1; transition: background 0.15s, color 0.15s; padding: 0;
+}
+.upload-thumb .remove-btn:hover { background: rgba(155,106,106,0.9); color: #fff; }
+.preset-row { display: flex; flex-direction: column; align-items: center; gap: 6px; margin-top: 10px; }
+.preset-row-label { font-size: 0.72rem; color: var(--text-dim); white-space: nowrap; }
+.preset-row-images { display: flex; gap: 10px; justify-content: center; }
+.preset-thumb {
+  width: 80px; height: 60px; border-radius: 6px; object-fit: cover;
+  cursor: pointer; border: 2px solid transparent; transition: border-color 0.2s, transform 0.2s; display: block;
+}
+.preset-thumb:hover { transform: scale(1.05); }
+.preset-thumb.selected { border-color: var(--amber); }
+.btn-group { display: flex; gap: 8px; }
+.btn-group button {
+  flex: 1; padding: 8px 0; border: 1px solid var(--border); border-radius: 6px;
+  background: transparent; color: var(--text-dim); font-family: inherit;
+  font-size: 0.85rem; cursor: pointer; transition: all 0.2s;
+}
+.btn-group button.active { background: var(--border); color: #c8d8e8; border-color: var(--accent); }
+
+/* === 効果音セクション === */
+.sound-section { display: flex; flex-direction: column; gap: 14px; }
+.sound-toggle-row { display: flex; align-items: center; justify-content: space-between; }
+.toggle { position: relative; width: 44px; height: 24px; cursor: pointer; }
+.toggle input { display: none; }
+.toggle-track { position: absolute; inset: 0; background: var(--border); border-radius: 12px; transition: background 0.2s; }
+.toggle input:checked + .toggle-track { background: var(--accent); }
+.toggle-knob { position: absolute; top: 2px; left: 2px; width: 20px; height: 20px; background: var(--text); border-radius: 50%; transition: transform 0.2s; }
+.toggle input:checked ~ .toggle-knob { transform: translateX(20px); }
+.sound-disabled .sound-keytap-section { opacity: 0.45; pointer-events: none; }
+.sound-keytap-label { font-size: 0.78rem; color: var(--text-mid); margin-bottom: 6px; }
+.keytap-options { display: flex; gap: 8px; }
+.keytap-opt {
+  flex: 1; padding: 10px 6px; border: 1px solid var(--border); border-radius: 8px;
+  background: transparent; color: var(--text-mid); font-family: inherit; font-size: 0.78rem;
+  cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.4;
+}
+.keytap-opt:hover { border-color: var(--accent); color: var(--text); }
+.keytap-opt.active { background: var(--border); color: #c8d8e8; border-color: var(--accent); }
+.keytap-opt .keytap-name { display: block; font-weight: 600; font-size: 0.82rem; margin-bottom: 2px; }
+.keytap-opt .keytap-desc { display: block; font-size: 0.68rem; color: var(--text-dim); }
+.keytap-opt.active .keytap-desc { color: var(--text-mid); }
+
+/* アコーディオントグル（強調版） */
+.keytap-accordion-toggle {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  margin-top: 10px; padding: 10px 0; border: 1px solid var(--accent); border-radius: 8px;
+  background: rgba(143,172,196,0.08);
+  color: var(--accent); font-family: inherit; font-size: 0.9rem; font-weight: 600;
+  cursor: pointer; transition: all 0.2s; width: 100%;
+}
+.keytap-accordion-toggle:hover { background: rgba(143,172,196,0.15); color: var(--text); }
+.keytap-accordion-toggle .arrow { transition: transform 0.25s; display: inline-block; font-size: 0.65rem; }
+.keytap-accordion-toggle.open .arrow { transform: rotate(180deg); }
+.keytap-sliders-wrap {
+  max-height: 0; overflow: hidden; transition: max-height 0.35s ease;
+}
+.keytap-sliders-wrap.open { max-height: 600px; }
+.keytap-sliders {
+  padding: 10px 0 4px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.keytap-slider-label {
+  display: flex; justify-content: space-between; align-items: center;
+  font-size: 0.78rem; color: var(--text-mid); margin-bottom: 3px;
+}
+.keytap-slider-label .val { color: var(--accent); font-weight: 600; font-family: 'Inter', sans-serif; font-size: 0.78rem; }
+.keytap-slider-wrap input[type="range"] {
+  -webkit-appearance: none; width: 100%; height: 6px;
+  background: var(--border); border-radius: 3px; outline: none;
+}
+.keytap-slider-wrap input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 20px; height: 20px;
+  background: var(--accent); border-radius: 50%; cursor: pointer;
+  box-shadow: 0 0 4px rgba(143,172,196,0.3);
+}
+.keytap-slider-wrap input[type="range"]::-moz-range-thumb {
+  width: 20px; height: 20px; background: var(--accent); border-radius: 50%;
+  cursor: pointer; border: none; box-shadow: 0 0 4px rgba(143,172,196,0.3);
+}
+
+/* 「なし」選択時のグレーアウト */
+.keytap-controls-disabled .keytap-accordion-toggle,
+.keytap-controls-disabled .keytap-sliders-wrap {
+  opacity: 0.3;
+  pointer-events: none;
+}
+
+#start-btn {
+  width: 100%; padding: 14px; border: none; border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--amber), #b8945e);
+  color: var(--bg); font-family: inherit; font-size: 1rem; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.08em; transition: opacity 0.2s;
+}
+#start-btn:hover { opacity: 0.85; }
+#game { display: none; flex-direction: column; align-items: center; width: 100%; padding: 20px; }
+#game-canvas { max-width: 840px; width: 90vw; border-radius: var(--radius); }
+.word-card { margin-top: 20px; text-align: center; }
+.word-card .kanji { font-size: 1.8rem; color: var(--text); }
+.word-card .furigana { font-size: 0.85rem; color: var(--text-mid); margin-top: 2px; }
+.romaji-guide {
+  font-family: 'Inter', sans-serif; font-weight: 500; font-size: 1.5rem;
+  color: var(--text-dim); margin-top: 8px; min-height: 2rem; text-align: center; letter-spacing: 0.08em;
+}
+.romaji-guide .typed { color: var(--amber); }
+.romaji-guide .char-pop { display: inline-block; animation: charPop 0.18s ease-out; }
+@keyframes charPop { 0% { transform: scale(1.4); opacity: 0.6; } 100% { transform: scale(1); opacity: 1; } }
+#input-box {
+  margin-top: 14px; width: 90%; max-width: 480px; padding: 10px 16px;
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  color: var(--text); font-family: 'Inter', sans-serif; font-size: 1.1rem;
+  outline: none; text-align: center; transition: border-color 0.2s;
+}
+#input-box:focus { border-color: var(--accent); }
+.progress-wrap { width: 90%; max-width: 480px; height: 2px; margin-top: 6px; background: transparent; }
+.progress-bar { height: 100%; width: 0%; background: var(--amber); opacity: 0.6; transition: width 0.3s; border-radius: 1px; }
+.fade-in { animation: fadeIn 0.7s ease 0s 1 normal; }
+@keyframes fadeIn { 0% { opacity: 0; transform: translateY(30px); } 100% { opacity: 1; transform: translateY(0); } }
+#clear-screen { display: none; flex-direction: column; align-items: center; width: 100%; padding: 20px; }
+.clear-img-wrap { max-width: 800px; width: 92vw; border-radius: var(--radius); overflow: hidden; animation: imgReveal 0.8s ease-out; }
+.clear-img-wrap img { width: 100%; display: block; }
+@keyframes imgReveal { 0% { opacity: 0; transform: scale(0.95); } 100% { opacity: 1; transform: scale(1); } }
+.clear-title { font-size: 2rem; color: var(--amber); margin-top: 20px; animation: fadeIn 0.6s ease 0.3s both; }
+.clear-comment { font-size: 1.05rem; color: var(--text-mid); margin-top: 6px; animation: fadeIn 0.6s ease 0.5s both; }
+.clear-stats { font-size: 0.8rem; color: var(--text); margin-top: 12px; animation: fadeIn 0.6s ease 0.7s both; }
+.clear-buttons { display: flex; gap: 12px; margin-top: 20px; animation: fadeIn 0.6s ease 0.9s both; }
+.clear-buttons button {
+  padding: 10px 24px; border: 1px solid var(--border); border-radius: 8px;
+  background: transparent; color: var(--text); font-family: inherit; cursor: pointer; transition: border-color 0.2s;
+}
+.clear-buttons button:hover { border-color: var(--violet); }
+.flash-overlay {
+  position: fixed; inset: 0;
+  background: radial-gradient(circle, rgba(196,160,106,0.2), rgba(163,191,219,0.15));
+  opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 100;
+}
+.flash-overlay.active { opacity: 1; }
+#particle-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+</style>
+</head>
+<body>
+
+<div class="flash-overlay" id="flash-overlay"></div>
+<canvas id="particle-canvas"></canvas>
+
+<div id="setup">
+  <h1>✜ もやもやタイピング ✜</h1>
+  <p class="subtitle">好きな画像を ✜もやもや✜ させて解放しよう</p>
+
+  <div class="section">
+    <div class="section-title">🎮 モード</div>
+    <div class="btn-group" id="mode-group">
+      <button data-mode="random" class="active">ランダム</button>
+      <button data-mode="favorite">一枚指定</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📷 画像を選ぶ</div>
+    <div id="drop-zone">
+      <div class="upload-grid" id="upload-grid"></div>
+      <div id="drop-zone-text">
+        ドラッグで画像を追加、またはモードを一枚指定でクリック
+        <div class="note">推奨：横800 × 縦600px 程度の横長画像<br>他のサイズは自動で調整されます</div>
+      </div>
+    </div>
+    <input type="file" id="file-input" accept="image/*">
+    <div class="preset-row" id="preset-row"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">📊 レベル</div>
+    <div class="btn-group" id="level-group">
+      <button data-level="easy">かんたん</button>
+      <button data-level="normal" class="active">ふつう</button>
+      <button data-level="hard">むずかしい</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="sound-section" id="sound-section">
+      <div class="sound-toggle-row">
+        <div class="section-title" style="margin-bottom:0">🔊 効果音</div>
+        <label class="toggle">
+          <input type="checkbox" id="sound-toggle" checked>
+          <div class="toggle-track"></div>
+          <div class="toggle-knob"></div>
+        </label>
+      </div>
+      <div class="sound-keytap-section" id="sound-keytap-section">
+        <div class="sound-keytap-label">タイピング音を選ぶ</div>
+        <div class="keytap-options" id="keytap-options">
+          <button class="keytap-opt" data-keytap="none">
+            <span class="keytap-name">なし</span>
+            <span class="keytap-desc">無音</span>
+          </button>
+          <button class="keytap-opt" data-keytap="simple">
+            <span class="keytap-name">コッ</span>
+            <span class="keytap-desc">シンプル</span>
+          </button>
+          <button class="keytap-opt active" data-keytap="typewriter">
+            <span class="keytap-name">カチッ</span>
+            <span class="keytap-desc">メカニカル</span>
+          </button>
+          <button class="keytap-opt" data-keytap="bubble">
+            <span class="keytap-name">ポコッ</span>
+            <span class="keytap-desc">バブル</span>
+          </button>
+        </div>
+
+        <button class="keytap-accordion-toggle" id="keytap-accordion-toggle">
+          <span>🎛️ 音を調整する</span><span class="arrow">▼</span>
+        </button>
+        <div class="keytap-sliders-wrap" id="keytap-sliders-wrap">
+          <div class="keytap-sliders" id="keytap-sliders"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <button id="start-btn">START</button>
+</div>
+
+<div id="game">
+  <canvas id="game-canvas"></canvas>
+  <div class="word-card">
+    <div class="kanji" id="kanji-display"></div>
+    <div class="furigana" id="furigana-display"></div>
+  </div>
+  <div class="romaji-guide" id="romaji-guide"></div>
+  <input type="text" id="input-box" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+</div>
+
+<div id="clear-screen">
+  <div class="clear-img-wrap" id="clear-img-wrap"></div>
+  <div class="clear-title" id="clear-title"></div>
+  <div class="clear-comment" id="clear-comment"></div>
+  <div class="clear-stats" id="clear-stats"></div>
+  <div class="clear-buttons">
+    <button id="retry-btn">もう一度</button>
+    <button id="back-btn">トップへ</button>
+  </div>
+</div>
+
+<script>
+// ===================================================
+//  定数
+// ===================================================
+const MAX_LONG_SIDE = 1200, MIN_SHORT_SIDE = 300, ASPECT_MAX = 16/9, ASPECT_MIN = 9/16;
+const PRESET_URLS = ['images/preset1.jpg','images/preset2.jpg'];
+
+// ===================================================
+//  効果音パラメータ定義
+// ===================================================
+const KEYTAP_DEFS = {
+  simple: {
+    label: 'A: シンプル「コッ」',
+    params: [
+      { key:'freq',      label:'周波数',         min:600,  max:2000, step:50,    default:1200, unit:'Hz' },
+      { key:'freqRand',  label:'ピッチ揺らぎ',    min:0,    max:600,  step:50,    default:400,  unit:'±Hz' },
+      { key:'freqDrop',  label:'周波数降下率',     min:0.3,  max:0.9,  step:0.05,  default:0.6,  unit:'' },
+      { key:'vol',       label:'音量',            min:0.01, max:0.15, step:0.005, default:0.045,unit:'' },
+      { key:'decay',     label:'減衰',            min:0.02, max:0.1,  step:0.005, default:0.04, unit:'s' },
+      { key:'harmonic',  label:'倍音量',          min:0,    max:0.08, step:0.005, default:0.015,unit:'' },
+      { key:'attack',    label:'アタック鋭さ',     min:0,    max:0.02, step:0.001, default:0,    unit:'s' },
+      { key:'filterFreq',label:'フィルター明るさ',  min:800,  max:8000, step:100,   default:4000, unit:'Hz' },
+    ],
+  },
+  typewriter: {
+    label: 'B: タイプライター「カチッ」',
+    params: [
+      { key:'noiseVol',  label:'アタックノイズ',    min:0,    max:0.15, step:0.005, default:0.06, unit:'' },
+      { key:'noiseFreq', label:'ノイズ帯域',        min:1500, max:6000, step:100,   default:3500, unit:'Hz' },
+      { key:'clickVol',  label:'金属クリック',       min:0,    max:0.1,  step:0.005, default:0.04, unit:'' },
+      { key:'clickFreq', label:'クリック周波数',     min:800,  max:3000, step:100,   default:1800, unit:'Hz' },
+      { key:'bodyVol',   label:'ボディ共鳴',        min:0,    max:0.08, step:0.005, default:0.025,unit:'' },
+      { key:'bodyFreq',  label:'ボディ周波数',       min:100,  max:400,  step:10,    default:250,  unit:'Hz' },
+      { key:'pitchRand', label:'ピッチ揺らぎ',      min:0,    max:0.4,  step:0.05,  default:0.15, unit:'±' },
+      { key:'vol',       label:'全体音量',          min:0.3,  max:2.0,  step:0.1,   default:1.0,  unit:'x' },
+    ],
+  },
+  bubble: {
+    label: 'C: バブル「ポコッ」',
+    params: [
+      { key:'freq',      label:'周波数',          min:400,  max:1600, step:50,    default:900,  unit:'Hz' },
+      { key:'freqRand',  label:'ピッチ揺らぎ',     min:0,    max:500,  step:25,    default:200,  unit:'±Hz' },
+      { key:'drop',      label:'周波数降下率',      min:0.2,  max:0.8,  step:0.05,  default:0.45, unit:'' },
+      { key:'vol',       label:'音量',             min:0.01, max:0.15, step:0.005, default:0.05, unit:'' },
+      { key:'decay',     label:'減衰',             min:0.03, max:0.12, step:0.005, default:0.055,unit:'s' },
+      { key:'harmonic',  label:'倍音の丸み',        min:0,    max:0.06, step:0.005, default:0.01, unit:'' },
+      { key:'reverb',    label:'リバーブ感',        min:0,    max:0.04, step:0.002, default:0.008,unit:'' },
+      { key:'bounce',    label:'二重バウンス',       min:0,    max:0.04, step:0.002, default:0,    unit:'' },
+    ],
+  },
+};
+
+const FIXED_SOUNDS = {
+  wordComplete: { freq1:880, freq2:1318, gap:0.08, vol:0.10, decay:0.12 },
+  miss:         { freqStart:180, freqEnd:180, vol:0.15, decay:0.09 },
+  clear:        { baseOctave:523, gap:0.13, vol:0.08, shimmerVol:0.01, decay:0.35 },
+};
+
+// ===================================================
+//  Web Audio
+// ===================================================
+let audioCtx = null, soundEnabled = true, currentKeytap = 'typewriter';
+const keytapValues = {};
+
+Object.keys(KEYTAP_DEFS).forEach(type => {
+  keytapValues[type] = {};
+  KEYTAP_DEFS[type].params.forEach(p => { keytapValues[type][p.key] = p.default; });
+});
+
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playKeytapSimple() {
+  if (!soundEnabled || !audioCtx) return;
+  const p = keytapValues.simple;
+  const t = audioCtx.currentTime;
+  const f = p.freq + (Math.random() - 0.5) * p.freqRand;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  osc.type = 'sine';
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(p.filterFreq, t);
+  filter.Q.setValueAtTime(1, t);
+  osc.frequency.setValueAtTime(f, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20, f * p.freqDrop), t + p.decay * 0.75);
+  if (p.attack > 0.001) {
+    gain.gain.setValueAtTime(0.001, t);
+    gain.gain.linearRampToValueAtTime(p.vol, t + p.attack);
+  } else {
+    gain.gain.setValueAtTime(p.vol, t);
+  }
+  gain.gain.exponentialRampToValueAtTime(0.001, t + Math.max(p.attack + 0.01, p.decay));
+  osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + p.decay + 0.02);
+  if (p.harmonic > 0.001) {
+    const osc2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(f * 2, t);
+    osc2.frequency.exponentialRampToValueAtTime(Math.max(20, f * 2 * p.freqDrop), t + p.decay * 0.75);
+    g2.gain.setValueAtTime(p.harmonic, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + p.decay * 0.8);
+    osc2.connect(filter);
+    osc2.start(t); osc2.stop(t + p.decay + 0.02);
+  }
+}
+
+function playKeytapTypewriter() {
+  if (!soundEnabled || !audioCtx) return;
+  const p = keytapValues.typewriter;
+  const t = audioCtx.currentTime;
+  const pr = (1 - p.pitchRand) + Math.random() * p.pitchRand * 2;
+  const mv = p.vol;
+  if (p.noiseVol * mv > 0.001) {
+    const bufLen = Math.floor(audioCtx.sampleRate * 0.015);
+    const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < bufLen; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / bufLen);
+    const src = audioCtx.createBufferSource(); src.buffer = buf;
+    const bpf = audioCtx.createBiquadFilter();
+    bpf.type = 'bandpass'; bpf.frequency.setValueAtTime(p.noiseFreq * pr, t); bpf.Q.setValueAtTime(1.2, t);
+    const nG = audioCtx.createGain();
+    nG.gain.setValueAtTime(p.noiseVol * mv, t); nG.gain.exponentialRampToValueAtTime(0.001, t + 0.02);
+    src.connect(bpf); bpf.connect(nG); nG.connect(audioCtx.destination);
+    src.start(t); src.stop(t + 0.02);
+  }
+  if (p.clickVol * mv > 0.001) {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(p.clickFreq * pr, t);
+    osc.frequency.exponentialRampToValueAtTime(p.clickFreq * 0.33 * pr, t + 0.015);
+    g.gain.setValueAtTime(p.clickVol * mv, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.025);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.03);
+  }
+  if (p.bodyVol * mv > 0.001) {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(p.bodyFreq * pr, t);
+    osc.frequency.exponentialRampToValueAtTime(p.bodyFreq * 0.6 * pr, t + 0.03);
+    g.gain.setValueAtTime(p.bodyVol * mv, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.05);
+  }
+}
+
+function playKeytapBubble() {
+  if (!soundEnabled || !audioCtx) return;
+  const p = keytapValues.bubble;
+  const t = audioCtx.currentTime;
+  const f = p.freq + (Math.random() - 0.5) * p.freqRand;
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(f, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20, f * p.drop), t + p.decay);
+  g.gain.setValueAtTime(p.vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + p.decay);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + p.decay + 0.02);
+  if (p.harmonic > 0.001) {
+    const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+    o2.type = 'sine';
+    o2.frequency.setValueAtTime(f * 2, t);
+    o2.frequency.exponentialRampToValueAtTime(Math.max(20, f * 2 * p.drop), t + p.decay);
+    g2.gain.setValueAtTime(p.harmonic, t);
+    g2.gain.exponentialRampToValueAtTime(0.001, t + p.decay * 0.7);
+    o2.connect(g);
+    o2.start(t); o2.stop(t + p.decay + 0.02);
+  }
+  if (p.reverb > 0.001) {
+    const o3 = audioCtx.createOscillator(), g3 = audioCtx.createGain();
+    o3.type = 'sine';
+    const delay = 0.03;
+    o3.frequency.setValueAtTime(f * 0.95, t + delay);
+    o3.frequency.exponentialRampToValueAtTime(Math.max(20, f * 0.95 * p.drop), t + delay + p.decay);
+    g3.gain.setValueAtTime(0, t);
+    g3.gain.setValueAtTime(p.reverb, t + delay);
+    g3.gain.exponentialRampToValueAtTime(0.001, t + delay + p.decay * 1.2);
+    o3.connect(g3); g3.connect(audioCtx.destination);
+    o3.start(t + delay); o3.stop(t + delay + p.decay * 1.2 + 0.02);
+  }
+  if (p.bounce > 0.001) {
+    const o4 = audioCtx.createOscillator(), g4 = audioCtx.createGain();
+    o4.type = 'sine';
+    const bDelay = p.decay * 0.6;
+    const f2 = f * 0.85;
+    o4.frequency.setValueAtTime(f2, t + bDelay);
+    o4.frequency.exponentialRampToValueAtTime(Math.max(20, f2 * p.drop), t + bDelay + p.decay * 0.5);
+    g4.gain.setValueAtTime(0, t);
+    g4.gain.setValueAtTime(p.bounce, t + bDelay);
+    g4.gain.exponentialRampToValueAtTime(0.001, t + bDelay + p.decay * 0.5);
+    o4.connect(g4); g4.connect(audioCtx.destination);
+    o4.start(t + bDelay); o4.stop(t + bDelay + p.decay * 0.5 + 0.02);
+  }
+}
+
+function playKeytap() {
+  if (currentKeytap === 'none') return;
+  if (currentKeytap === 'simple') playKeytapSimple();
+  else if (currentKeytap === 'typewriter') playKeytapTypewriter();
+  else if (currentKeytap === 'bubble') playKeytapBubble();
+}
+
+function playWordComplete() {
+  if (!soundEnabled || !audioCtx) return;
+  const p = FIXED_SOUNDS.wordComplete;
+  const now = audioCtx.currentTime;
+  [p.freq1, p.freq2].forEach((freq, i) => {
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, now + i * p.gap);
+    g.gain.setValueAtTime(p.vol, now + i * p.gap);
+    g.gain.exponentialRampToValueAtTime(0.001, now + i * p.gap + p.decay);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(now + i * p.gap); osc.stop(now + i * p.gap + p.decay + 0.03);
+  });
+}
+
+let lastMissTime = 0;
+function playMiss() {
+  if (!soundEnabled || !audioCtx) return;
+  const now = performance.now();
+  if (now - lastMissTime < 150) return;
+  lastMissTime = now;
+  const p = FIXED_SOUNDS.miss;
+  const t = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+  osc.type = 'sine';
+  osc.frequency.setValueAtTime(p.freqStart, t);
+  osc.frequency.exponentialRampToValueAtTime(Math.max(20, p.freqEnd), t + p.decay * 0.67);
+  g.gain.setValueAtTime(p.vol, t);
+  g.gain.exponentialRampToValueAtTime(0.001, t + p.decay);
+  osc.connect(g); g.connect(audioCtx.destination);
+  osc.start(t); osc.stop(t + p.decay + 0.03);
+}
+
+function playClear() {
+  if (!soundEnabled || !audioCtx) return;
+  const p = FIXED_SOUNDS.clear;
+  const now = audioCtx.currentTime;
+  const ratios = [1, 1.26, 1.498, 2];
+  ratios.forEach((r, i) => {
+    const freq = p.baseOctave * r;
+    const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+    osc.type = 'sine';
+    const t = now + i * p.gap;
+    osc.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(p.vol, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + p.decay);
+    osc.connect(g); g.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + p.decay + 0.05);
+    if (i === ratios.length - 1 && p.shimmerVol > 0.005) {
+      const o2 = audioCtx.createOscillator(), g2 = audioCtx.createGain();
+      o2.type = 'triangle'; o2.frequency.setValueAtTime(freq * 2, t);
+      g2.gain.setValueAtTime(p.shimmerVol, t);
+      g2.gain.exponentialRampToValueAtTime(0.001, t + p.decay + 0.2);
+      o2.connect(g2); g2.connect(audioCtx.destination);
+      o2.start(t); o2.stop(t + p.decay + 0.25);
+    }
+  });
+}
+
+// ===================================================
+//  ローマ字エンジン
+// ===================================================
+const KANA_ROMAJI = {
+  'あ':['a'],'い':['i'],'う':['u'],'え':['e'],'お':['o'],
+  'か':['ka'],'き':['ki'],'く':['ku'],'け':['ke'],'こ':['ko'],
+  'さ':['sa'],'し':['si','shi'],'す':['su'],'せ':['se'],'そ':['so'],
+  'た':['ta'],'ち':['ti','chi'],'つ':['tu','tsu'],'て':['te'],'と':['to'],
+  'な':['na'],'に':['ni'],'ぬ':['nu'],'ね':['ne'],'の':['no'],
+  'は':['ha'],'ひ':['hi'],'ふ':['hu','fu'],'へ':['he'],'ほ':['ho'],
+  'ま':['ma'],'み':['mi'],'む':['mu'],'め':['me'],'も':['mo'],
+  'や':['ya'],'ゆ':['yu'],'よ':['yo'],
+  'ら':['ra'],'り':['ri'],'る':['ru'],'れ':['re'],'ろ':['ro'],
+  'わ':['wa'],'を':['wo'],'ん':['nn','n\'','xn'],
+  'が':['ga'],'ぎ':['gi'],'ぐ':['gu'],'げ':['ge'],'ご':['go'],
+  'ざ':['za'],'じ':['zi','ji'],'ず':['zu'],'ぜ':['ze'],'ぞ':['zo'],
+  'だ':['da'],'ぢ':['di'],'づ':['du'],'で':['de'],'ど':['do'],
+  'ば':['ba'],'び':['bi'],'ぶ':['bu'],'べ':['be'],'ぼ':['bo'],
+  'ぱ':['pa'],'ぴ':['pi'],'ぷ':['pu'],'ぺ':['pe'],'ぽ':['po'],
+  'きゃ':['kya'],'きゅ':['kyu'],'きょ':['kyo'],
+  'しゃ':['sya','sha'],'しゅ':['syu','shu'],'しょ':['syo','sho'],
+  'ちゃ':['tya','cha'],'ちゅ':['tyu','chu'],'ちょ':['tyo','cho'],
+  'にゃ':['nya'],'にゅ':['nyu'],'にょ':['nyo'],
+  'ひゃ':['hya'],'ひゅ':['hyu'],'ひょ':['hyo'],
+  'みゃ':['mya'],'みゅ':['myu'],'みょ':['myo'],
+  'りゃ':['rya'],'りゅ':['ryu'],'りょ':['ryo'],
+  'ぎゃ':['gya'],'ぎゅ':['gyu'],'ぎょ':['gyo'],
+  'じゃ':['zya','ja','jya'],'じゅ':['zyu','ju','jyu'],'じょ':['zyo','jo','jyo'],
+  'びゃ':['bya'],'びゅ':['byu'],'びょ':['byo'],
+  'ぴゃ':['pya'],'ぴゅ':['pyu'],'ぴょ':['pyo'],
+  'ー':['-'],
+  'でぃ':['dhi','di','deli','dexi'],'てぃ':['thi','teli','texi'],
+  'ふぁ':['fa','hula','huxa'],'ふぃ':['fi','huli','huxi'],'ふぉ':['fo','hulo','huxo'],
+  'うぃ':['wi','uli','uxi'],'うぇ':['we','ule','uxe'],'うぉ':['who','ulo','uxo'],
+  'ちぇ':['che','tile','tixe'],'しぇ':['she','sile','sixe'],'じぇ':['je','zile','zixe'],
+  'てゅ':['thu','telyu','texyu'],'でゅ':['dhu','delyu','dexyu'],
+  'つぁ':['tsa'],'つぃ':['tsi'],'つぇ':['tse'],'つぉ':['tso'],
+  'ぁ':['xa','la'],'ぃ':['xi','li'],'ぅ':['xu','lu'],'ぇ':['xe','le'],'ぉ':['xo','lo'],
+  'っ':['xtu','ltu','ltsu'],
+  'ゃ':['xya','lya'],'ゅ':['xyu','lyu'],'ょ':['xyo','lyo'],
+};
+
+const WORDS = [
+  {word:'桜',reading:'さくら'},{word:'海',reading:'うみ'},{word:'空',reading:'そら'},
+  {word:'花火',reading:'はなび'},{word:'地球',reading:'ちきゅう'},
+  {word:'音楽',reading:'おんがく'},{word:'未来',reading:'みらい'},
+  {word:'冒険',reading:'ぼうけん'},{word:'自由',reading:'じゆう'},
+  {word:'勇気',reading:'ゆうき'},{word:'友情',reading:'ゆうじょう'},
+  {word:'恋愛',reading:'れんあい'},{word:'幸せ',reading:'しあわせ'},
+  {word:'太陽',reading:'たいよう'},{word:'月',reading:'つき'},
+  {word:'星',reading:'ほし'},{word:'風',reading:'かぜ'},
+  {word:'雨',reading:'あめ'},{word:'雪',reading:'ゆき'},
+  {word:'雷',reading:'かみなり'},{word:'虹',reading:'にじ'},
+  {word:'山',reading:'やま'},{word:'川',reading:'かわ'},
+  {word:'森',reading:'もり'},{word:'湖',reading:'みずうみ'},
+  {word:'砂漠',reading:'さばく'},{word:'火山',reading:'かざん'},
+  {word:'氷河',reading:'ひょうが'},{word:'深海',reading:'しんかい'},
+  {word:'草原',reading:'そうげん'},{word:'洞窟',reading:'どうくつ'},
+  {word:'猫',reading:'ねこ'},{word:'犬',reading:'いぬ'},
+  {word:'鳥',reading:'とり'},{word:'魚',reading:'さかな'},
+  {word:'蝶',reading:'ちょう'},{word:'兎',reading:'うさぎ'},
+  {word:'熊',reading:'くま'},{word:'狐',reading:'きつね'},
+  {word:'鯨',reading:'くじら'},{word:'龍',reading:'りゅう'},
+  {word:'寿司',reading:'すし'},{word:'天ぷら',reading:'てんぷら'},
+  {word:'ラーメン',reading:'らーめん'},{word:'おにぎり',reading:'おにぎり'},
+  {word:'たこ焼き',reading:'たこやき'},{word:'うどん',reading:'うどん'},
+  {word:'そば',reading:'そば'},{word:'カレー',reading:'かれー'},
+  {word:'ハンバーガー',reading:'はんばーがー'},{word:'ピザ',reading:'ぴざ'},
+  {word:'チョコレート',reading:'ちょこれーと'},{word:'アイスクリーム',reading:'あいすくりーむ'},
+  {word:'パンケーキ',reading:'ぱんけーき'},{word:'オムライス',reading:'おむらいす'},
+  {word:'スパゲッティ',reading:'すぱげってぃ'},{word:'ドーナツ',reading:'どーなつ'},
+  {word:'プリン',reading:'ぷりん'},{word:'マカロン',reading:'まかろん'},
+  {word:'サンドイッチ',reading:'さんどいっち'},
+  {word:'ピアノ',reading:'ぴあの'},{word:'ギター',reading:'ぎたー'},
+  {word:'ドラム',reading:'どらむ'},{word:'バイオリン',reading:'ばいおりん'},
+  {word:'トランペット',reading:'とらんぺっと'},
+  {word:'冬',reading:'ふゆ'},{word:'春',reading:'はる'},
+  {word:'夏',reading:'なつ'},{word:'秋',reading:'あき'},
+  {word:'紅葉',reading:'もみじ'},{word:'吹雪',reading:'ふぶき'},
+  {word:'夕焼け',reading:'ゆうやけ'},{word:'朝日',reading:'あさひ'},
+  {word:'時計',reading:'とけい'},{word:'手紙',reading:'てがみ'},
+  {word:'電車',reading:'でんしゃ'},{word:'飛行機',reading:'ひこうき'},
+  {word:'自転車',reading:'じてんしゃ'},{word:'船',reading:'ふね'},
+  {word:'ロケット',reading:'ろけっと'},{word:'宇宙',reading:'うちゅう'},
+  {word:'銀河',reading:'ぎんが'},{word:'流星',reading:'りゅうせい'},
+  {word:'彗星',reading:'すいせい'},{word:'日食',reading:'にっしょく'},
+  {word:'月食',reading:'げっしょく'},{word:'天の川',reading:'あまのがわ'},
+  {word:'図書館',reading:'としょかん'},{word:'美術館',reading:'びじゅつかん'},
+  {word:'水族館',reading:'すいぞくかん'},{word:'動物園',reading:'どうぶつえん'},
+  {word:'遊園地',reading:'ゆうえんち'},{word:'映画館',reading:'えいがかん'},
+  {word:'神社',reading:'じんじゃ'},{word:'城',reading:'しろ'},
+  {word:'灯台',reading:'とうだい'},{word:'温泉',reading:'おんせん'},
+  {word:'サーカス',reading:'さーかす'},{word:'迷路',reading:'めいろ'},
+  {word:'魔法',reading:'まほう'},{word:'妖精',reading:'ようせい'},
+  {word:'天使',reading:'てんし'},{word:'悪魔',reading:'あくま'},
+  {word:'騎士',reading:'きし'},{word:'海賊',reading:'かいぞく'},
+  {word:'忍者',reading:'にんじゃ'},{word:'侍',reading:'さむらい'},
+  {word:'探偵',reading:'たんてい'},{word:'博士',reading:'はかせ'},
+  {word:'エンディング',reading:'えんでぃんぐ'},
+  {word:'コメディ',reading:'こめでぃ'},
+  {word:'ファンタジー',reading:'ふぁんたじー'},
+  {word:'フィギュア',reading:'ふぃぎゅあ'},
+  {word:'ティラミス',reading:'てぃらみす'},
+  {word:'ダイヤモンド',reading:'だいやもんど'},
+  {word:'ひまわり',reading:'ひまわり'},
+  {word:'こころ',reading:'こころ'},
+  {word:'いのち',reading:'いのち'},
+  {word:'ともだち',reading:'ともだち'},
+  {word:'うれしい',reading:'うれしい'},
+  {word:'たのしい',reading:'たのしい'},
+  {word:'やさしい',reading:'やさしい'},
+  {word:'すばらしい',reading:'すばらしい'},
+  {word:'かがやき',reading:'かがやき'},
+  {word:'ときめき',reading:'ときめき'},
+  {word:'あこがれ',reading:'あこがれ'},
+  {word:'つばさ',reading:'つばさ'},
+  {word:'さよなら',reading:'さよなら'},
+  {word:'ありがとう',reading:'ありがとう'},
+  {word:'おはよう',reading:'おはよう'},
+  {word:'こんにちは',reading:'こんにちは'},
+  {word:'おやすみ',reading:'おやすみ'},
+  {word:'パラダイス',reading:'ぱらだいす'},
+  {word:'カーニバル',reading:'かーにばる'},
+  {word:'シルエット',reading:'しるえっと'},
+  {word:'メロディー',reading:'めろでぃー'},
+  {word:'ハーモニー',reading:'はーもにー'},
+  {word:'セレナーデ',reading:'せれなーで'},
+  {word:'ノスタルジー',reading:'のすたるじー'},
+  {word:'ミステリー',reading:'みすてりー'},
+  {word:'アドベンチャー',reading:'あどべんちゃー'},
+  {word:'フィロソフィー',reading:'ふぃろそふぃー'},
+];
+
+// ===================================================
+//  画像処理
+// ===================================================
+function processImage(img) {
+  const cw=img.naturalWidth,ch=img.naturalHeight; let sw=cw,sh=ch,sx=0,sy=0; const ratio=cw/ch;
+  if(ratio>ASPECT_MAX){sw=Math.round(ch*ASPECT_MAX);sx=Math.round((cw-sw)/2);} else if(ratio<ASPECT_MIN){sh=Math.round(cw/ASPECT_MIN);sy=Math.round((ch-sh)/2);}
+  let dw=sw,dh=sh; if(Math.max(dw,dh)>MAX_LONG_SIDE){const s=MAX_LONG_SIDE/Math.max(dw,dh);dw=Math.round(dw*s);dh=Math.round(dh*s);}
+  if(Math.min(dw,dh)<MIN_SHORT_SIDE)console.warn('画像の短辺が300px未満です。');
+  const c=document.createElement('canvas');c.width=dw;c.height=dh; c.getContext('2d').drawImage(img,sx,sy,sw,sh,0,0,dw,dh); return c;
+}
+
+// ===================================================
+//  状態管理
+// ===================================================
+let presetPool=[], uploadPool=[], selectedImageIndex=-1;
+let gameImage=null, gameImageSrc='', currentMode='random', currentLevel='normal';
+let wordList=[],wordIndex=0,totalSteps=20,correctCount=0,missCount=0,startTime=0,prevTypedLen=0;
+let targetReading='',segments=[],currentSeg=0,typedInSeg='',fullTyped='';
+
+function buildSegments(reading) {
+  const segs=[]; let i=0;
+  while(i<reading.length) {
+    if(reading[i]==='っ'&&i+1<reading.length){let nk=null,nr=null;for(const len of[3,2,1]){const ch=reading.substring(i+1,i+1+len);if(KANA_ROMAJI[ch]){nk=ch;nr=KANA_ROMAJI[ch];break;}}if(nr){const doubled=nr.map(r=>r[0]+r);const xtsu=KANA_ROMAJI['っ'].map(x=>nr.map(r=>x+r)).flat();segs.push({kana:'っ'+nk,accept:[...doubled,...xtsu]});i+=1+nk.length;continue;}}
+    let matched=false;for(const len of[3,2,1]){const ch=reading.substring(i,i+len);if(KANA_ROMAJI[ch]){segs.push({kana:ch,accept:KANA_ROMAJI[ch]});i+=len;matched=true;break;}}
+    if(!matched){segs.push({kana:reading[i],accept:[reading[i]]});i++;}
+  } return segs;
+}
+function getExpectedRomaji(){let r='';for(let i=0;i<segments.length;i++){if(i<currentSeg)r+=segments[i].accept[0];else if(i===currentSeg){const b=findBestMatch();r+=b||segments[i].accept[0];}else r+=segments[i].accept[0];}return r;}
+function findBestMatch(){if(currentSeg>=segments.length)return null;const c=segments[currentSeg].accept.filter(a=>a.startsWith(typedInSeg));return c.length>0?c[0]:segments[currentSeg].accept[0];}
+function handleTyping(char){
+  if(currentSeg>=segments.length)return'done';const seg=segments[currentSeg],attempt=typedInSeg+char,isN=seg.kana==='ん';
+  const pc=seg.accept.filter(a=>a.startsWith(attempt));
+  if(pc.length>0){typedInSeg=attempt;if(pc.some(a=>a===attempt)){if(isN&&attempt==='n')return'pending-n';fullTyped+=attempt;typedInSeg='';currentSeg++;return currentSeg>=segments.length?'done':'correct';}return'partial';}
+  if(isN&&typedInSeg==='n'){fullTyped+='n';typedInSeg='';currentSeg++;if(currentSeg>=segments.length)return'done';return handleTyping(char);}return'miss';
+}
+
+function isAllHiragana(s){return /^[\u3040-\u309F\u30FC]+$/.test(s);}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function getTitle(time,acc,misses){
+  if(acc>=98&&time<30)return{title:'神速の指先',comment:'完璧に近い、圧巻のタイピングでした。'};
+  if(acc>=95)return{title:'達人の領域',comment:'安定感のある見事な指運び。'};
+  if(acc>=90)return{title:'熟練タイピスト',comment:'着実な実力が光ります。'};
+  if(acc>=80)return{title:'堅実な指使い',comment:'なかなかの腕前です。'};
+  if(acc>=70)return{title:'成長途上',comment:'まだまだ伸びしろあり。'};
+  if(misses>20)return{title:'嵐のキーボード',comment:'ミスは多いけど、勢いは良い。'};
+  if(time>120)return{title:'のんびり旅人',comment:'マイペースでゴールに到着。'};
+  return{title:'モヤ晴らし完了',comment:'お疲れさまでした。'};
+}
+
+function getAllImages(){
+  if(uploadPool.length>0) return [...uploadPool];
+  return [...presetPool];
+}
+function clearSelection(){
+  selectedImageIndex=-1;gameImage=null;gameImageSrc='';
+  document.querySelectorAll('.preset-thumb').forEach(t=>t.classList.remove('selected'));
+  document.querySelectorAll('.upload-thumb').forEach(t=>t.classList.remove('selected'));
+}
+function renderUploadThumbs(){
+  const grid=document.getElementById('upload-grid'); grid.innerHTML='';
+  uploadPool.forEach((entry,i)=>{
+    const div=document.createElement('div');div.className='upload-thumb';
+    if(selectedImageIndex===1000+i)div.classList.add('selected');
+    const img=document.createElement('img');img.src=entry.src;div.appendChild(img);
+    const btn=document.createElement('button');btn.className='remove-btn';btn.textContent='✕';
+    btn.addEventListener('click',(e)=>{e.stopPropagation();if(selectedImageIndex===1000+i)clearSelection();else if(selectedImageIndex>1000+i)selectedImageIndex--;uploadPool.splice(i,1);renderUploadThumbs();});
+    div.appendChild(btn);
+    div.addEventListener('click',()=>{clearSelection();selectedImageIndex=1000+i;gameImage=entry.canvas;gameImageSrc=entry.src;renderUploadThumbs();document.querySelectorAll('.preset-thumb').forEach(t=>t.classList.remove('selected'));});
+    grid.appendChild(div);
+  });
+}
+
+// ===================================================
+//  DOM参照
+// ===================================================
+const $setup=document.getElementById('setup'),$game=document.getElementById('game'),$clear=document.getElementById('clear-screen');
+const $dropZone=document.getElementById('drop-zone'),$fileInput=document.getElementById('file-input'),$presetRow=document.getElementById('preset-row');
+const $canvas=document.getElementById('game-canvas'),ctx=$canvas.getContext('2d');
+const $kanjiDisplay=document.getElementById('kanji-display'),$furiganaDisplay=document.getElementById('furigana-display');
+const $romajiGuide=document.getElementById('romaji-guide'),$inputBox=document.getElementById('input-box'),$progressBar=document.getElementById('progress-bar');
+const $flashOverlay=document.getElementById('flash-overlay'),$particleCanvas=document.getElementById('particle-canvas'),pCtx=$particleCanvas.getContext('2d');
+const $soundToggle=document.getElementById('sound-toggle'),$soundSection=document.getElementById('sound-section');
+const $keytapSection=document.getElementById('sound-keytap-section');
+const $keytapSliders=document.getElementById('keytap-sliders'),$keytapSlidersWrap=document.getElementById('keytap-sliders-wrap');
+const $accordionToggle=document.getElementById('keytap-accordion-toggle');
+
+// ===================================================
+//  効果音UIの構築
+// ===================================================
+function buildSliders(type) {
+  const def = KEYTAP_DEFS[type];
+  if (!def) return;
+  $keytapSliders.innerHTML = '';
+  def.params.forEach(p => {
+    const group = document.createElement('div');
+    group.className = 'keytap-slider-group';
+    const val = keytapValues[type][p.key];
+    group.innerHTML = `
+      <div class="keytap-slider-label">
+        <span>${p.label}</span>
+        <span class="val" id="kval_${type}_${p.key}">${val}${p.unit}</span>
+      </div>
+      <div class="keytap-slider-wrap">
+        <input type="range" min="${p.min}" max="${p.max}" step="${p.step}" value="${val}"
+               data-type="${type}" data-key="${p.key}" data-unit="${p.unit}">
+      </div>`;
+    $keytapSliders.appendChild(group);
+  });
+
+  // スライダーイベント
+  $keytapSliders.querySelectorAll('input[type="range"]').forEach(slider => {
+    slider.addEventListener('input', () => {
+      const t = slider.dataset.type, k = slider.dataset.key, u = slider.dataset.unit;
+      const v = parseFloat(slider.value);
+      keytapValues[t][k] = v;
+      document.getElementById(`kval_${t}_${k}`).textContent = v + u;
+    });
+
+    // ホイールスクロールでスライダー調整
+    slider.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const step = parseFloat(slider.step) || 1;
+      const min = parseFloat(slider.min);
+      const max = parseFloat(slider.max);
+      let val = parseFloat(slider.value);
+      val += e.deltaY < 0 ? step : -step;
+      val = Math.max(min, Math.min(max, val));
+      // stepに合わせて丸める
+      const decimals = (step.toString().split('.')[1] || '').length;
+      val = parseFloat(val.toFixed(decimals));
+      slider.value = val;
+      slider.dispatchEvent(new Event('input'));
+    }, { passive: false });
+  });
+}
+
+buildSliders(currentKeytap);
+
+$soundToggle.addEventListener('change', () => {
+  soundEnabled = $soundToggle.checked;
+  $soundSection.classList.toggle('sound-disabled', !soundEnabled);
+});
+
+document.querySelectorAll('#keytap-options .keytap-opt').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#keytap-options .keytap-opt').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentKeytap = btn.dataset.keytap;
+    if (currentKeytap === 'none') {
+      $keytapSection.classList.add('keytap-controls-disabled');
+      $accordionToggle.classList.remove('open');
+      $keytapSlidersWrap.classList.remove('open');
+    } else {
+      $keytapSection.classList.remove('keytap-controls-disabled');
+      buildSliders(currentKeytap);
+      initAudio();
+      playKeytap();
+    }
+  });
+});
+
+$accordionToggle.addEventListener('click', () => {
+  $accordionToggle.classList.toggle('open');
+  $keytapSlidersWrap.classList.toggle('open');
+});
+
+$dropZone.addEventListener('click',(e)=>{if(e.target.closest('.upload-thumb'))return;$fileInput.click();});
+$dropZone.addEventListener('dragover',e=>{e.preventDefault();$dropZone.classList.add('drag-over');});
+$dropZone.addEventListener('dragleave',()=>$dropZone.classList.remove('drag-over'));
+$dropZone.addEventListener('drop',e=>{e.preventDefault();$dropZone.classList.remove('drag-over');if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0]);});
+$fileInput.addEventListener('change',()=>{if($fileInput.files.length)handleFile($fileInput.files[0]);$fileInput.value='';});
+
+function handleFile(file){
+  if(!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=()=>{const img=new Image();img.onload=()=>{const canvas=processImage(img);uploadPool.push({canvas:canvas,src:reader.result});clearSelection();selectedImageIndex=1000+(uploadPool.length-1);gameImage=canvas;gameImageSrc=reader.result;renderUploadThumbs();};img.src=reader.result;};
+  reader.readAsDataURL(file);
+}
+
+function loadPresetImages(){
+  const rowLabel=document.createElement('span');
+  rowLabel.className='preset-row-label'; rowLabel.textContent='サンプル';
+  $presetRow.appendChild(rowLabel);
+  const imagesWrap=document.createElement('div');
+  imagesWrap.className='preset-row-images'; $presetRow.appendChild(imagesWrap);
+  PRESET_URLS.forEach((url,i)=>{
+    const img=new Image();
+    img.onload=()=>{
+      const canvas=processImage(img); const idx=presetPool.length;
+      presetPool.push({canvas:canvas,src:url});
+      const thumb=document.createElement('img'); thumb.src=url; thumb.className='preset-thumb';
+      thumb.addEventListener('click',()=>{clearSelection();selectedImageIndex=idx;gameImage=presetPool[idx].canvas;gameImageSrc=presetPool[idx].src;thumb.classList.add('selected');renderUploadThumbs();});
+      imagesWrap.appendChild(thumb);
+    };
+    img.onerror=()=>{
+      const c=document.createElement('canvas');c.width=800;c.height=600;
+      const g=c.getContext('2d');
+      const grad=g.createLinearGradient(0,0,800,600);
+      grad.addColorStop(0,['#1a1a2e','#16213e'][i]||'#1a1a2e');
+      grad.addColorStop(1,['#e94560','#533483'][i]||'#e94560');
+      g.fillStyle=grad;g.fillRect(0,0,800,600);
+      const idx=presetPool.length; presetPool.push({canvas:c,src:c.toDataURL()});
+      const thumb=document.createElement('img'); thumb.src=c.toDataURL(); thumb.className='preset-thumb';
+      thumb.addEventListener('click',()=>{clearSelection();selectedImageIndex=idx;gameImage=presetPool[idx].canvas;gameImageSrc=presetPool[idx].src;thumb.classList.add('selected');renderUploadThumbs();});
+      imagesWrap.appendChild(thumb);
+    };
+    img.src=url;
+  });
+}
+
+document.querySelectorAll('#mode-group button').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('#mode-group button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode;});});
+document.querySelectorAll('#level-group button').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('#level-group button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');currentLevel=btn.dataset.level;});});
+
+document.getElementById('start-btn').addEventListener('click',startGame);
+document.getElementById('retry-btn').addEventListener('click',()=>{$clear.style.display='none';startGame();});
+document.getElementById('back-btn').addEventListener('click',()=>{$clear.style.display='none';$setup.style.display='flex';});
+
+function startGame(){
+  const all=getAllImages();
+  if(currentMode==='random'){
+    if(all.length===0){alert('画像がありません');return;}
+    const r=Math.floor(Math.random()*all.length);gameImage=all[r].canvas;gameImageSrc=all[r].src;
+  }else{
+    if(!gameImage){alert('画像をクリックして選んでください');return;}
+  }
+  initAudio();
+  totalSteps=currentLevel==='easy'?10:currentLevel==='hard'?30:20;
+  const pool=[...WORDS];shuffle(pool);wordList=pool.slice(0,totalSteps);
+  wordIndex=0;correctCount=0;missCount=0;prevTypedLen=0;startTime=Date.now();
+  $canvas.width=gameImage.width;$canvas.height=gameImage.height;
+  $setup.style.display='none';$clear.style.display='none';$game.style.display='flex';
+  $inputBox.value='';$inputBox.focus();$progressBar.style.width='0%';
+  drawReveal(0);nextWord();
+}
+
+function drawReveal(progress){
+  const w=$canvas.width,h=$canvas.height,revealP=Math.min(progress,1)*0.65;
+  const blockSize=Math.max(2,Math.round(55*(1-revealP)));
+  const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tctx=tc.getContext('2d');
+  const sw=Math.max(1,Math.round(w/blockSize)),sh=Math.max(1,Math.round(h/blockSize));
+  tctx.drawImage(gameImage,0,0,sw,sh);tctx.imageSmoothingEnabled=false;ctx.imageSmoothingEnabled=false;
+  ctx.clearRect(0,0,w,h);ctx.drawImage(tc,0,0,sw,sh,0,0,w,h);ctx.imageSmoothingEnabled=true;
+}
+
+function nextWord(){
+  if(wordIndex>=wordList.length){finishGame();return;}
+  const entry=wordList[wordIndex];$kanjiDisplay.textContent=entry.word;
+  if(isAllHiragana(entry.word)){$furiganaDisplay.style.display='none';}else{$furiganaDisplay.style.display='block';$furiganaDisplay.textContent=entry.reading;}
+  targetReading=entry.reading;segments=buildSegments(targetReading);
+  currentSeg=0;typedInSeg='';fullTyped='';prevTypedLen=0;$inputBox.value='';updateGuide();
+  const wc=document.querySelector('.word-card');wc.classList.remove('fade-in');void wc.offsetWidth;wc.classList.add('fade-in');
+}
+
+function updateGuide(){
+  const expected=getExpectedRomaji(),typed=fullTyped+typedInSeg,len=typed.length;let html='';
+  for(let i=0;i<expected.length;i++){if(i<len){const isNew=i>=prevTypedLen;html+=`<span class="typed${isNew?' char-pop':''}">${expected[i]}</span>`;}else html+=expected[i];}
+  $romajiGuide.innerHTML=html;
+}
+
+$inputBox.addEventListener('input', e => {
+  const val = $inputBox.value;
+  if (!val) return;
+  const lastChar = val[val.length - 1].toLowerCase();
+  $inputBox.value = '';
+  const oldLen = (fullTyped + typedInSeg).length;
+  prevTypedLen = oldLen;
+  const result = handleTyping(lastChar);
+
+  if (result === 'miss') {
+    missCount++;
+    playMiss();
+  } else if (result === 'done') {
+    correctCount++;
+    playKeytap();
+    playWordComplete();
+    wordIndex++;
+    const progress = wordIndex / wordList.length;
+    $progressBar.style.width = (progress * 100) + '%';
+    drawReveal(progress);
+    nextWord();
+  } else {
+    if (result === 'correct') correctCount++;
+    playKeytap();
+  }
+  updateGuide();
+});
+
+$inputBox.addEventListener('blur',()=>{if($game.style.display==='flex')setTimeout(()=>$inputBox.focus(),10);});
+
+function finishGame(){
+  const elapsed=((Date.now()-startTime)/1000).toFixed(1),total=correctCount+missCount,accuracy=total>0?Math.round((correctCount/total)*100):100;
+  playClear();$flashOverlay.classList.add('active');setTimeout(()=>$flashOverlay.classList.remove('active'),400);
+  setTimeout(()=>{
+    $game.style.display='none';$clear.style.display='flex';
+    const wrap=document.getElementById('clear-img-wrap');wrap.innerHTML='';const img=new Image();img.src=gameImageSrc;img.style.width='100%';wrap.appendChild(img);
+    const{title,comment}=getTitle(parseFloat(elapsed),accuracy,missCount);
+    document.getElementById('clear-title').textContent=title;document.getElementById('clear-comment').textContent=comment;
+    document.getElementById('clear-stats').textContent=`${elapsed}秒 ／ 正確率 ${accuracy}% ／ ミス ${missCount}回`;
+    spawnParticles();
+  },500);
+}
+
+let particles=[];
+function spawnParticles(){$particleCanvas.width=window.innerWidth;$particleCanvas.height=window.innerHeight;particles=[];const colors=['#c4a06a','#9a8cba','#8facc4','#e8e8ec'];for(let i=0;i<60;i++){particles.push({x:Math.random()*$particleCanvas.width,y:$particleCanvas.height+Math.random()*100,vx:(Math.random()-0.5)*2,vy:-(2+Math.random()*3),size:2+Math.random()*4,color:colors[Math.floor(Math.random()*colors.length)],alpha:1,decay:0.005+Math.random()*0.01});}animateParticles();}
+function animateParticles(){pCtx.clearRect(0,0,$particleCanvas.width,$particleCanvas.height);let alive=false;particles.forEach(p=>{if(p.alpha<=0)return;alive=true;p.x+=p.vx;p.y+=p.vy;p.vy+=0.02;p.alpha-=p.decay;pCtx.globalAlpha=Math.max(0,p.alpha);pCtx.fillStyle=p.color;pCtx.beginPath();pCtx.arc(p.x,p.y,p.size,0,Math.PI*2);pCtx.fill();});pCtx.globalAlpha=1;if(alive)requestAnimationFrame(animateParticles);}
+
+loadPresetImages();
+</script>
+</body>
+</html>
